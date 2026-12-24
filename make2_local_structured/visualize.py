@@ -34,7 +34,7 @@ from collections import defaultdict
 
 import matplotlib
 
-matplotlib.use("Agg")   # write to a file; no display needed
+matplotlib.use("Agg")  # write to a file; no display needed
 import matplotlib.pyplot as plt
 
 from aiedge import LogWriter, here
@@ -61,7 +61,7 @@ fig, ax = plt.subplots(figsize=(7, 5))
 ax.bar(tiers, rates)
 ax.set_ylabel("parse_ok rate (%)")
 ax.set_ylim(0, 100)
-ax.set_title("Parse rate by tier")   # <-- a title that states no conclusion. Fix it.
+ax.set_title("Parse rate by tier")  # <-- a title that states no conclusion. Fix it.
 
 fig.tight_layout()
 fig.savefig(HERE / "make2_chart.png", dpi=140)

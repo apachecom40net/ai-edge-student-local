@@ -34,6 +34,7 @@ Two reasons, and they both bite later:
 
 ```python
 from aiedge import LogEntry
+
 print(LogEntry.model_json_schema())
 ```
 
@@ -51,8 +52,9 @@ Naming was never the hard part. Counting `tool_def_tokens` is the hard part. Bui
 
 ```python
 from aiedge import show_spec, validate_make
-show_spec(3)        # what does MAKE 3 want?
-validate_make(3)    # is my log compliant? run BEFORE pushing.
+
+show_spec(3)  # what does MAKE 3 want?
+validate_make(3)  # is my log compliant? run BEFORE pushing.
 ```
 
 ## `correctness`

@@ -126,7 +126,7 @@ Common one: `temperature` must be a `float`. `float(temp)`, not `temp`.
 You estimated them by counting words. Don't. **The API tells you.**
 
 ```python
-print(resp.usage)     # do this once. look at it with your own eyes.
+print(resp.usage)  # do this once. look at it with your own eyes.
 ```
 
 ## `KeyError: No price on file for ...`

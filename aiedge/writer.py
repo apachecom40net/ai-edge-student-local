@@ -41,7 +41,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -76,6 +76,7 @@ class LogWriter:
         self.path = Path(path)
         self.path.touch(exist_ok=True)
         self._n = 0
+
     def write(
         self,
         *,
@@ -84,11 +85,11 @@ class LogWriter:
         output_tokens: int,
         latency_s: float,
         correctness: Correctness,
-        params: Optional[Dict[str, Any]] = None,
-        extra: Optional[Dict[str, Any]] = None,
-        output_preview: Optional[str] = None,
-        error: Optional[str] = None,
-        cost_usd: Optional[float] = None,
+        params: dict[str, Any] | None = None,
+        extra: dict[str, Any] | None = None,
+        output_preview: str | None = None,
+        error: str | None = None,
+        cost_usd: float | None = None,
     ) -> LogEntry:
         """Validate one record and append it. Raises if the record is malformed.
 
@@ -126,7 +127,7 @@ class LogWriter:
         self._n += 1
         return entry
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self) -> dict[str, Any]:
         """Totals for everything THIS assignment has written to the log file."""
         rows = self.read(assignment=self.assignment, path=self.path)
         if not rows:
@@ -155,8 +156,7 @@ class LogWriter:
         }
 
     @staticmethod
-    def read(assignment: Optional[str] = None,
-             path: "str | Path" = "log.jsonl") -> list:
+    def read(assignment: str | None = None, path: "str | Path" = "log.jsonl") -> list:
         """Read log.jsonl back into a list of dicts. Used by visualize.py."""
         p = Path(path)
         if not p.exists():

@@ -19,7 +19,6 @@ assignment. Scroll down.
 
 import os
 import time
-from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
@@ -50,9 +49,15 @@ LOG_PATH = here(__file__) / "log.jsonl"
 # THE MATRIX
 # ---------------------------------------------------------------------------
 
+# CHANGED FOR MAKE 1: temperature is only accepted by these two models in this
+# experiment. Claude 4.7+ models reject it (HTTP 400 in API version 2026-10-21),
+# so they are kept below as reference and are NOT used by the matrix.
 MODELS = {
-    "haiku": "claude-haiku-4-5-20251001",
-    "sonnet": "claude-sonnet-4-6",
+    "haiku": "claude-haiku-4-5-20251001",  # temperature OK
+    "sonnet": "claude-sonnet-4-6",  # temperature OK
+    # "opus": "claude-opus-5-6",  # CHANGED FOR MAKE 1: rejects temperature, not used
+    # "sonnet5": "claude-sonnet-5-6",  # CHANGED FOR MAKE 1: rejects temperature, not used
+    # "haiku5": "claude-haiku-5-5",  # CHANGED FOR MAKE 1: rejects temperature, not used
 }
 
 SYSTEM_PROMPTS = {
@@ -81,6 +86,7 @@ PADDING = (
 # ---------------------------------------------------------------------------
 # YOUR JOB -- this is the assignment
 # ---------------------------------------------------------------------------
+
 
 def measure(model: str, system: str, temperature: float, user_prompt: str) -> dict:
     """Make ONE call. Time it. Read what it cost. Return the facts.
@@ -124,15 +130,47 @@ def measure(model: str, system: str, temperature: float, user_prompt: str) -> di
     a call fails, the failure is data too. Decide what you want to do about it,
     and say so in your FINDINGS.
     """
-    raise NotImplementedError(
-        "measure() is the assignment. Read the docstring above and write it. "
-        "About fifteen lines."
+
+    # CHANGED FOR MAKE 1: temperature is passed so the matrix really varies it.
+    # Works with anthropic<1.0 (pinned in pyproject.toml) on haiku-4-5 and sonnet-4-6.
+    # The newer SDK (2.x) does not accept the `temperature` keyword at all.
+    t0 = time.perf_counter()
+
+    resp = client.messages.create(
+        model=model,
+        system=system,
+        temperature=temperature,
+        max_tokens=1024,
+        messages=[{"role": "user", "content": user_prompt}],
     )
+
+    elapsed = time.perf_counter() - t0
+
+    resp.usage.input_tokens
+    resp.usage.output_tokens
+
+    text = resp.content[0].text
+
+    cost = price_of(model, resp.usage.input_tokens, resp.usage.output_tokens)
+
+    return {
+        "input_tokens": resp.usage.input_tokens,
+        "output_tokens": resp.usage.output_tokens,
+        "latency_s": elapsed,
+        "cost_usd": cost,
+        "text": text,
+    }
+
+    # raise NotImplementedError(
+    #     "measure() is the assignment. Read the docstring above and write it. "
+    #     "About fifteen lines."
+    # )
 
 
 # ---------------------------------------------------------------------------
 # THE HARNESS -- this part we wrote. Read it; you will imitate it later.
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     log = LogWriter(assignment=ASSIGNMENT, path=LOG_PATH)
@@ -146,8 +184,11 @@ def main() -> None:
                     i += 1
                     full_system = (PADDING + system) if padded else system
 
-                    print(f"[{i:2d}/{total}] {tier:6s} {sys_id:7s} "
-                          f"t={temp} padded={str(padded):5s} ...", end=" ", flush=True)
+                    print(
+                        f"[{i:2d}/{total}] {tier:6s} {sys_id:7s} t={temp} padded={padded!s:5s} ...",
+                        end=" ",
+                        flush=True,
+                    )
 
                     m = measure(model, full_system, temp, USER_PROMPT)
 
@@ -164,7 +205,7 @@ def main() -> None:
                         latency_s=m["latency_s"],
                         cost_usd=m["cost_usd"],
                         params={"temperature": temp, "max_tokens": 1024},
-                        correctness="unk",   # MAKE 1 is the last time this is legal
+                        correctness="unk",  # MAKE 1 is the last time this is legal
                         extra={
                             "temperature": float(temp),
                             "sys_id": sys_id,
@@ -175,7 +216,7 @@ def main() -> None:
                     )
                     print(f"{m['latency_s']:.2f}s  ${m['cost_usd']:.5f}")
 
-                    time.sleep(0.3)   # be kind to the rate limiter
+                    time.sleep(0.3)  # be kind to the rate limiter
 
     log.summary()
     validate_make(1, path=LOG_PATH)

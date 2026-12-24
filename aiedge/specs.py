@@ -16,12 +16,11 @@ Standardization is the price of shared analysis -- if your field is called
 """
 
 from pathlib import Path
-from typing import Any, Dict
 
 from .writer import LogWriter
 
 # For each MAKE: required `extra` field -> expected python type.
-SPECS: Dict[int, Dict[str, type]] = {
+SPECS: dict[int, dict[str, type]] = {
     0: {},  # the gate. one call. prove the four pillars work.
     1: {
         "temperature": float,
@@ -31,13 +30,13 @@ SPECS: Dict[int, Dict[str, type]] = {
     },
     # MAKE 2 (Local LLMs; structured output) -- three tiers of enforcement.
     2: {
-        "tier": str,             # prompted | json_mode | constrained
-        "model_name": str,       # e.g. llama3.2:3b
-        "email_id": str,         # which corpus email, e.g. "e04"
-        "parse_ok": bool,        # mechanical: did valid JSON come back?
-        "schema_valid": bool,    # did it satisfy the Pydantic schema (enum incl.)?
-        "field_accuracy": float, # 0.0-1.0 vs the answer key
-        "retry_count": int,      # cleanup attempts the parser needed
+        "tier": str,  # prompted | json_mode | constrained
+        "model_name": str,  # e.g. llama3.2:3b
+        "email_id": str,  # which corpus email, e.g. "e04"
+        "parse_ok": bool,  # mechanical: did valid JSON come back?
+        "schema_valid": bool,  # did it satisfy the Pydantic schema (enum incl.)?
+        "field_accuracy": float,  # 0.0-1.0 vs the answer key
+        "retry_count": int,  # cleanup attempts the parser needed
     },
     # MAKE 3 (Chaining) -- being designed.
     3: {},
@@ -51,20 +50,20 @@ SPECS: Dict[int, Dict[str, type]] = {
     },
     # MAKE 5 (Guardrails & security) -- carried forward from the old MAKE 4.
     5: {
-        "input_class": str,      # benign | injected
+        "input_class": str,  # benign | injected
         "gate1_reject": bool,
         "gate2_reject": bool,
         "leaked": bool,
-        "hil_mode": str,         # none | review | approve
-        "legs_present": int,     # how many legs of the trifecta are live: 0-3
+        "hil_mode": str,  # none | review | approve
+        "legs_present": int,  # how many legs of the trifecta are live: 0-3
         "mitigation": str,
-        "exploit_fires": bool,   # THE metric. true on baseline, false after.
+        "exploit_fires": bool,  # THE metric. true on baseline, false after.
     },
     # MAKE 6 (RAG, KRAG -- memory & context) -- being designed.
     6: {},
     # MAKE 7 (Multi-agent orchestration; reflection) -- carried forward from old MAKE 5.
     7: {
-        "topology": str,         # single | supervisor | blackboard
+        "topology": str,  # single | supervisor | blackboard
         "agent_role": str,
         "n_agents": int,
         "parallel": bool,
@@ -92,18 +91,17 @@ UNK_ALLOWED_THROUGH = 1
 # thing you were supposed to vary actually vary?
 #
 # Placeholder modules have empty coverage until their content is designed.
-COVERAGE: Dict[int, Dict[str, object]] = {
+COVERAGE: dict[int, dict[str, object]] = {
     0: {"min_rows": 1, "vary": []},
-    1: {"min_rows": 24,
-        "vary": ["temperature", "sys_id", "model_tier", "context_padding_tokens"]},
-    2: {"min_rows": 60, "vary": ["tier"]},   # 3 tiers x 20 emails (>=1 repeat)
-    3: {"min_rows": 0, "vary": []},   # designing (chaining)
+    1: {"min_rows": 24, "vary": ["temperature", "sys_id", "model_tier", "context_padding_tokens"]},
+    2: {"min_rows": 60, "vary": ["tier"]},  # 3 tiers x 20 emails (>=1 repeat)
+    3: {"min_rows": 0, "vary": []},  # designing (chaining)
     4: {"min_rows": 20, "vary": ["n_tools"]},
     5: {"min_rows": 20, "vary": ["input_class", "mitigation", "exploit_fires"]},
-    6: {"min_rows": 0, "vary": []},   # designing (RAG/KRAG/memory)
+    6: {"min_rows": 0, "vary": []},  # designing (RAG/KRAG/memory)
     7: {"min_rows": 20, "vary": ["topology"]},
     8: {"min_rows": 20, "vary": ["eval_name"]},
-    9: {"min_rows": 0, "vary": []},   # capstone: you define your own
+    9: {"min_rows": 0, "vary": []},  # capstone: you define your own
 }
 
 
@@ -162,8 +160,7 @@ def validate_make(n: int, path: "str | Path" = "log.jsonl") -> bool:
                 pass  # an int where a float is wanted is fine
             elif not isinstance(val, typ):
                 problems.append(
-                    f"row {i}: extra['{field}'] is {type(val).__name__}, "
-                    f"expected {typ.__name__}"
+                    f"row {i}: extra['{field}'] is {type(val).__name__}, expected {typ.__name__}"
                 )
 
         if n > UNK_ALLOWED_THROUGH and row.get("correctness") == "unk":
@@ -195,8 +192,7 @@ def validate_make(n: int, path: "str | Path" = "log.jsonl") -> bool:
             "Did the full experiment run?"
         )
     for field in cov.get("vary", []):
-        seen = {repr(r.get("extra", {}).get(field))
-                for r in rows if field in r.get("extra", {})}
+        seen = {repr(r.get("extra", {}).get(field)) for r in rows if field in r.get("extra", {})}
         if len(seen) <= 1:
             only = next(iter(seen)) if seen else "nothing"
             warnings.append(

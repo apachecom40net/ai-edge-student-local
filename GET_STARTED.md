@@ -202,8 +202,8 @@ Two helpers you will use constantly:
 ```python
 from aiedge import show_spec, validate_make
 
-show_spec(1)        # what does MAKE 1 require in `extra`?
-validate_make(1)    # is my log.jsonl actually compliant? run BEFORE you push
+show_spec(1)  # what does MAKE 1 require in `extra`?
+validate_make(1)  # is my log.jsonl actually compliant? run BEFORE you push
 ```
 
 `validate_make()` is self-service. Run it, fix what it complains about, run it again. Nobody is waiting to catch your mistakes; the tool is right there.

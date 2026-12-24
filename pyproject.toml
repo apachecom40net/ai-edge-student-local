@@ -11,10 +11,50 @@ requires-python = ">=3.10"
 authors = [{ name = "Dr. C" }]
 dependencies = [
     "pydantic>=2.0",
-    "anthropic>=0.40",
+    # <1.0: anthropic 1.x and 2.x removed the `temperature` argument from
+    # messages.create(), which MAKE 1 varies on purpose.
+    "anthropic>=0.40,<1.0",
     "python-dotenv>=1.0",
     "matplotlib>=3.7",
 ]
 
 [tool.setuptools]
 packages = ["aiedge"]
+
+# ---------------------------------------------------------------------------
+# Ruff: formatting and linting for a learning / experimental project.
+# Strict enough to catch real bugs and keep imports tidy, lenient enough
+# that experiment scripts don't fight you.
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py310"   # matches requires-python above
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes: unused imports/variables, undefined names
+    "I",    # isort: import ordering
+    "B",    # bugbear: likely bugs (mutable defaults, bare except, ...)
+    "UP",   # pyupgrade: modern syntax for py310
+    "SIM",  # simplify: needless if/else, nested with, ...
+    "RUF",  # ruff-specific checks
+]
+ignore = [
+    "E501",    # long lines: the formatter handles wrapping
+    "RUF001",  # ambiguous unicode chars (we use math symbols in notes)
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Experiment scripts are throwaway: allow loose style there.
+"make*/**/*.py" = ["B008", "SIM108"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aiedge"]

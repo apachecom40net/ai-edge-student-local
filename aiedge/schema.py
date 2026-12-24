@@ -16,7 +16,7 @@ Schema describing its input. You built the shape of a tool before you knew the
 word for it.
 """
 
-from typing import Any, Dict, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -35,7 +35,7 @@ class LogEntry(BaseModel):
 
     # --- what you asked for -------------------------------------------------
     model: str = Field(..., description="Model string, e.g. claude-haiku-4-5-20251001.")
-    params: Dict[str, Any] = Field(
+    params: dict[str, Any] = Field(
         default_factory=dict,
         description="Call parameters you varied: temperature, max_tokens, etc.",
     )
@@ -53,16 +53,16 @@ class LogEntry(BaseModel):
     )
 
     # --- the per-MAKE slot --------------------------------------------------
-    extra: Dict[str, Any] = Field(
+    extra: dict[str, Any] = Field(
         default_factory=dict,
         description="MAKE-specific fields. See specs.py for what each MAKE requires.",
     )
 
     # --- for your own eyeballs ----------------------------------------------
-    output_preview: Optional[str] = Field(
+    output_preview: str | None = Field(
         None, description="First ~200 chars of the response. For debugging, not analysis."
     )
-    error: Optional[str] = Field(None, description="If the call blew up, what it said.")
+    error: str | None = Field(None, description="If the call blew up, what it said.")
 
 
 # Price table: USD per 1,000,000 tokens. (input, output)

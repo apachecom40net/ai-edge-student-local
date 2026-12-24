@@ -12,7 +12,6 @@ Read it closely. In MAKE 1 you write these lines yourself, and that is the point
 
 import os
 import time
-from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
@@ -48,9 +47,9 @@ resp = client.messages.create(
 )
 elapsed = time.perf_counter() - t0
 
-in_tok = resp.usage.input_tokens      # the API TELLS you. Never count words.
+in_tok = resp.usage.input_tokens  # the API TELLS you. Never count words.
 out_tok = resp.usage.output_tokens
-text = resp.content[0].text           # content is a LIST of blocks, not a string
+text = resp.content[0].text  # content is a LIST of blocks, not a string
 
 log.write(
     model=MODEL,
@@ -65,8 +64,7 @@ log.write(
 # --- end -------------------------------------------------------------------
 
 print(f"\n{text}\n")
-print(f"  in={in_tok}  out={out_tok}  {elapsed:.2f}s  "
-      f"${price_of(MODEL, in_tok, out_tok):.6f}")
+print(f"  in={in_tok}  out={out_tok}  {elapsed:.2f}s  ${price_of(MODEL, in_tok, out_tok):.6f}")
 
 log.summary()
 validate_make(0, path=here(__file__) / "log.jsonl")

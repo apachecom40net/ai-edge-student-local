@@ -53,14 +53,20 @@ print("\n--- MAKE 0: the four pillars ---\n")
 # the student translate. Windows users will otherwise paste the bash line, get
 # nothing, and reasonably conclude the instructions are wrong.
 IS_WINDOWS = os.name == "nt"
-ACTIVATE = (r".venv\Scripts\Activate.ps1   (PowerShell)"
-            "\n                     .venv\\Scripts\\activate.bat   (cmd.exe)"
-            if IS_WINDOWS else "source .venv/bin/activate")
+ACTIVATE = (
+    r".venv\Scripts\Activate.ps1   (PowerShell)"
+    "\n                     .venv\\Scripts\\activate.bat   (cmd.exe)"
+    if IS_WINDOWS
+    else "source .venv/bin/activate"
+)
 
 in_venv = sys.prefix != sys.base_prefix
-check("virtual environment is active", in_venv,
-      f"python -m venv .venv   then:  {ACTIVATE}",
-      fail_label="virtual environment is NOT active")
+check(
+    "virtual environment is active",
+    in_venv,
+    f"python -m venv .venv   then:  {ACTIVATE}",
+    fail_label="virtual environment is NOT active",
+)
 
 # 2. the DEPENDENCIES of aiedge.
 #    Check these BEFORE aiedge itself. If you skip the install, `import aiedge`
@@ -74,20 +80,28 @@ for mod in ("pydantic", "anthropic", "dotenv", "matplotlib"):
         __import__(mod)
     except ImportError:
         missing.append(mod)
-check("dependencies are installed", not missing,
-      f"missing: {', '.join(missing)}.  Run from the repo root: python -m pip install -e ."
-      if missing else "")
+check(
+    "dependencies are installed",
+    not missing,
+    f"missing: {', '.join(missing)}.  Run from the repo root: python -m pip install -e ."
+    if missing
+    else "",
+)
 
 # 3. aiedge itself -- and is it INSTALLED, or are we just standing next to it?
 try:
     import aiedge
-    from aiedge import LogWriter  # noqa: F401
+    from aiedge import LogWriter
+
     has_pkg = True
 except ImportError:
     has_pkg = False
-check("aiedge is importable", has_pkg,
-      "from the repo root (where pyproject.toml is): python -m pip install -e .",
-      fail_label="aiedge is NOT importable")
+check(
+    "aiedge is importable",
+    has_pkg,
+    "from the repo root (where pyproject.toml is): python -m pip install -e .",
+    fail_label="aiedge is NOT importable",
+)
 
 if has_pkg:
     # An editable install leaves a dist-info record. A bare folder on sys.path
@@ -96,13 +110,17 @@ if has_pkg:
     # brand new problem but is the same old one.
     try:
         from importlib.metadata import version
+
         version("aiedge")
         installed = True
-    except Exception:  # noqa: BLE001
+    except Exception:
         installed = False
-    check("aiedge is INSTALLED (not just a folder on sys.path)", installed,
-          "python -m pip install -e .   -- otherwise it only imports from the "
-          "repo root, and breaks the moment you cd into a MAKE directory")
+    check(
+        "aiedge is INSTALLED (not just a folder on sys.path)",
+        installed,
+        "python -m pip install -e .   -- otherwise it only imports from the "
+        "repo root, and breaks the moment you cd into a MAKE directory",
+    )
 
     # 3c. WHICH aiedge did we just import?
     #
@@ -125,17 +143,19 @@ if has_pkg:
     from_repo = REPO_ROOT in pkg_path.parents
     in_site_packages = "site-packages" in pkg_path.parts
 
-    check("aiedge is the copy IN THIS REPO (not a stale install elsewhere)",
-          from_repo and not in_site_packages,
-          f"you are importing aiedge from:\n"
-          f"            {pkg_path}\n"
-          f"          but this repo is at:\n"
-          f"            {REPO_ROOT}\n"
-          "          That is a COPY, made by an old `pip install .` (no -e).\n"
-          "          Your edits to this repo will not affect it. Replace it:\n"
-          "              python -m pip uninstall -y aiedge\n"
-          "              python -m pip install -e .    (from the repo root)",
-          fail_label="aiedge is being imported from SOMEWHERE ELSE, not this repo")
+    check(
+        "aiedge is the copy IN THIS REPO (not a stale install elsewhere)",
+        from_repo and not in_site_packages,
+        f"you are importing aiedge from:\n"
+        f"            {pkg_path}\n"
+        f"          but this repo is at:\n"
+        f"            {REPO_ROOT}\n"
+        "          That is a COPY, made by an old `pip install .` (no -e).\n"
+        "          Your edits to this repo will not affect it. Replace it:\n"
+        "              python -m pip uninstall -y aiedge\n"
+        "              python -m pip install -e .    (from the repo root)",
+        fail_label="aiedge is being imported from SOMEWHERE ELSE, not this repo",
+    )
 
 # 4. THE API KEY -- four separate questions, not one.
 #
@@ -153,29 +173,42 @@ if has_pkg:
 ENV_FILE = REPO_ROOT / ".env"
 
 # 4a. does the file exist, in the right place?
-check(".env exists in the repo root", ENV_FILE.exists(),
-      f"create it at:  {ENV_FILE}\n"
-      "          with one line:  ANTHROPIC_API_KEY=sk-ant-...\n"
-      "          (copy .env.example -- it is already there as a starting point)",
-      fail_label="there is NO .env in the repo root")
+check(
+    ".env exists in the repo root",
+    ENV_FILE.exists(),
+    f"create it at:  {ENV_FILE}\n"
+    "          with one line:  ANTHROPIC_API_KEY=sk-ant-...\n"
+    "          (copy .env.example -- it is already there as a starting point)",
+    fail_label="there is NO .env in the repo root",
+)
 
 # 4b. is git actually ignoring it?  <-- the check that really matters
 #     If this fails, you are one `git add -A` away from publishing a live key.
 if ENV_FILE.exists() and shutil.which("git"):
-    ignored = subprocess.run(
-        ["git", "check-ignore", "-q", str(ENV_FILE)],
-        cwd=REPO_ROOT, capture_output=True,
-    ).returncode == 0
-    check(".env is gitignored (your key cannot be committed)", ignored,
-          "STOP. .gitignore is not excluding .env. Add a line containing\n"
-          "          .env\n"
-          "          to .gitignore BEFORE you run `git add`. A key pushed to a\n"
-          "          public repo is scraped by bots within minutes.",
-          fail_label=".env is NOT gitignored -- your key CAN be committed")
+    ignored = (
+        subprocess.run(
+            ["git", "check-ignore", "-q", str(ENV_FILE)],
+            cwd=REPO_ROOT,
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+    check(
+        ".env is gitignored (your key cannot be committed)",
+        ignored,
+        "STOP. .gitignore is not excluding .env. Add a line containing\n"
+        "          .env\n"
+        "          to .gitignore BEFORE you run `git add`. A key pushed to a\n"
+        "          public repo is scraped by bots within minutes.",
+        fail_label=".env is NOT gitignored -- your key CAN be committed",
+    )
 else:
-    check(".env is gitignored (your key cannot be committed)", False,
-          "cannot verify -- create .env first",
-          fail_label="cannot check whether .env is gitignored (no .env yet)")
+    check(
+        ".env is gitignored (your key cannot be committed)",
+        False,
+        "cannot verify -- create .env first",
+        fail_label="cannot check whether .env is gitignored (no .env yet)",
+    )
 
 # 4c. is a key actually IN THE FILE?
 #
@@ -200,6 +233,7 @@ env_error = None
 if ENV_FILE.exists():
     try:
         from dotenv import dotenv_values
+
         file_key = dotenv_values(ENV_FILE).get("ANTHROPIC_API_KEY")
     except ImportError:
         # dotenv not installed yet -- the dependency check above already caught
@@ -209,15 +243,18 @@ if ENV_FILE.exists():
             line = line.strip()
             if line.startswith("ANTHROPIC_API_KEY") and "=" in line:
                 file_key = line.split("=", 1)[1].strip().strip('"').strip("'")
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         env_error = str(e)
 
-check("ANTHROPIC_API_KEY is in .env", bool(file_key),
-      "put this line in .env:  ANTHROPIC_API_KEY=sk-ant-...\n"
-      "          Get a key at https://console.anthropic.com -> API Keys.\n"
-      "          No quotes, no spaces around the '=', no trailing spaces."
-      + (f"\n          (error reading .env: {env_error})" if env_error else ""),
-      fail_label="ANTHROPIC_API_KEY is NOT in .env")
+check(
+    "ANTHROPIC_API_KEY is in .env",
+    bool(file_key),
+    "put this line in .env:  ANTHROPIC_API_KEY=sk-ant-...\n"
+    "          Get a key at https://console.anthropic.com -> API Keys.\n"
+    "          No quotes, no spaces around the '=', no trailing spaces."
+    + (f"\n          (error reading .env: {env_error})" if env_error else ""),
+    fail_label="ANTHROPIC_API_KEY is NOT in .env",
+)
 
 # 4d. does it look like a real key?
 #     Catches the placeholder-never-replaced case -- .env.example ships with
@@ -225,19 +262,30 @@ check("ANTHROPIC_API_KEY is in .env", bool(file_key),
 #     editing it has a .env that LOOKS right and fails later with a 401 that
 #     explains nothing.
 if file_key:
-    placeholder_markers = ("your-key", "your_key", "YOUR-KEY", "YOUR_KEY",
-                           "here", "xxx", "XXX", "...", "<", ">")
+    placeholder_markers = (
+        "your-key",
+        "your_key",
+        "YOUR-KEY",
+        "YOUR_KEY",
+        "here",
+        "xxx",
+        "XXX",
+        "...",
+        "<",
+        ">",
+    )
     is_placeholder = any(m in file_key for m in placeholder_markers)
-    looks_real = (file_key.startswith("sk-ant-")
-                  and len(file_key) > 30
-                  and not is_placeholder)
-    check("the key in .env looks like a real key", looks_real,
-          "that value is not a usable key. It must start with sk-ant- and be\n"
-          "          long. You are almost certainly still holding the PLACEHOLDER\n"
-          "          from .env.example:\n"
-          "              ANTHROPIC_API_KEY=sk-ant-your-key-here\n"
-          "          Replace the whole right-hand side with your real key.",
-          fail_label="the key in .env is NOT a real key (placeholder?)")
+    looks_real = file_key.startswith("sk-ant-") and len(file_key) > 30 and not is_placeholder
+    check(
+        "the key in .env looks like a real key",
+        looks_real,
+        "that value is not a usable key. It must start with sk-ant- and be\n"
+        "          long. You are almost certainly still holding the PLACEHOLDER\n"
+        "          from .env.example:\n"
+        "              ANTHROPIC_API_KEY=sk-ant-your-key-here\n"
+        "          Replace the whole right-hand side with your real key.",
+        fail_label="the key in .env is NOT a real key (placeholder?)",
+    )
 
 # 4e. Is a DIFFERENT key hiding in the environment?
 #
@@ -261,18 +309,26 @@ if ambient:
 # 5. can we actually write a validated log record?
 if has_pkg and not missing:
     from aiedge import LogWriter
+
     try:
         tmp = Path(__file__).resolve().parent / "_gate_test.jsonl"
         log = LogWriter(assignment="a0", path=tmp)
-        log.write(model="claude-haiku-4-5-20251001", input_tokens=1,
-                  output_tokens=1, latency_s=0.0, correctness="unk", extra={})
+        log.write(
+            model="claude-haiku-4-5-20251001",
+            input_tokens=1,
+            output_tokens=1,
+            latency_s=0.0,
+            correctness="unk",
+            extra={},
+        )
         tmp.unlink()
         check("LogWriter can write and validate", True)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         check("LogWriter can write and validate", False, str(e))
 else:
-    check("LogWriter can write and validate", False,
-          "fix the install / dependency FAILs above first")
+    check(
+        "LogWriter can write and validate", False, "fix the install / dependency FAILs above first"
+    )
 
 # 6. git
 # shutil.which() searches PATH the way the shell does -- and it works identically
@@ -280,8 +336,7 @@ else:
 # os.system("git --version > /dev/null"), is a Unix-ism: there is no /dev/null on
 # Windows, so it fails on a machine that has git installed perfectly well.)
 has_git = shutil.which("git") is not None
-check("git is on PATH", has_git, "install git, or add it to PATH",
-      fail_label="git is NOT on PATH")
+check("git is on PATH", has_git, "install git, or add it to PATH", fail_label="git is NOT on PATH")
 
 # 6b. Are you pushing to YOUR repo, or to the template?
 #     A student who clones the template instead of their own copy gets a 403 on
@@ -290,7 +345,9 @@ check("git is on PATH", has_git, "install git, or add it to PATH",
 if has_git:
     remote = subprocess.run(
         ["git", "remote", "get-url", "origin"],
-        cwd=REPO_ROOT, capture_output=True, text=True,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
     )
     url = remote.stdout.strip()
 
@@ -298,13 +355,16 @@ if has_git:
         # No remote at all. Either they downloaded a zip, or they ran `git init`
         # in a loose folder. Either way there is nowhere to push -- and the repo
         # IS the deliverable, so this is not a detail they can defer.
-        check("origin points at YOUR repo", False,
-              "You have no repo to push to -- and the repo IS the product of\n"
-              "          this course. You almost certainly downloaded a zip instead\n"
-              "          of using the template.\n"
-              "          Go to the link you were sent, click 'Use this template' to\n"
-              "          create YOUR repo, then clone THAT.",
-              fail_label="there is NO git remote named 'origin'")
+        check(
+            "origin points at YOUR repo",
+            False,
+            "You have no repo to push to -- and the repo IS the product of\n"
+            "          this course. You almost certainly downloaded a zip instead\n"
+            "          of using the template.\n"
+            "          Go to the link you were sent, click 'Use this template' to\n"
+            "          create YOUR repo, then clone THAT.",
+            fail_label="there is NO git remote named 'origin'",
+        )
 
     elif "frankc" in url.lower():
         # They cloned the TEMPLATE rather than their own copy. This is the single
@@ -319,22 +379,25 @@ if has_git:
         # a terrible use of week one.
         #
         # They have written no code yet. There is nothing to preserve. Say so.
-        check("origin points at YOUR repo", False,
-              f"your 'origin' is the TEMPLATE:\n"
-              f"            {url}\n"
-              "          You cannot push there -- and you would not find out until\n"
-              "          your first commit, days from now, via a 403 that explains\n"
-              "          nothing.\n\n"
-              "          Do NOT try to fix this with `git remote set-url`. A repo made\n"
-              "          with 'Use this template' has its own initial commit, and this\n"
-              "          history will not merge into it.\n\n"
-              "          You have written nothing yet, so this costs you nothing:\n"
-              "            1. Delete this folder.\n"
-              "            2. On GitHub, open the template, click 'Use this template'\n"
-              "               -> 'Create a new repository'.\n"
-              "            3. Clone the repo THAT creates. Copy the URL from your\n"
-              "               browser's address bar -- not from your email.",
-              fail_label="your 'origin' is the TEMPLATE repo, not yours")
+        check(
+            "origin points at YOUR repo",
+            False,
+            f"your 'origin' is the TEMPLATE:\n"
+            f"            {url}\n"
+            "          You cannot push there -- and you would not find out until\n"
+            "          your first commit, days from now, via a 403 that explains\n"
+            "          nothing.\n\n"
+            "          Do NOT try to fix this with `git remote set-url`. A repo made\n"
+            "          with 'Use this template' has its own initial commit, and this\n"
+            "          history will not merge into it.\n\n"
+            "          You have written nothing yet, so this costs you nothing:\n"
+            "            1. Delete this folder.\n"
+            "            2. On GitHub, open the template, click 'Use this template'\n"
+            "               -> 'Create a new repository'.\n"
+            "            3. Clone the repo THAT creates. Copy the URL from your\n"
+            "               browser's address bar -- not from your email.",
+            fail_label="your 'origin' is the TEMPLATE repo, not yours",
+        )
 
     else:
         check("origin points at YOUR repo", True)

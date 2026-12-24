@@ -25,17 +25,17 @@ from .specs import COVERAGE, SPECS, UNK_ALLOWED_THROUGH, show_spec, validate_mak
 from .writer import LogWriter, price_of
 
 __all__ = [
-    "here",
-    "repo_root",
-    "dotenv_path",
-    "LogEntry",
-    "Correctness",
-    "PRICES",
-    "LogWriter",
-    "price_of",
-    "SPECS",
     "COVERAGE",
+    "PRICES",
+    "SPECS",
     "UNK_ALLOWED_THROUGH",
+    "Correctness",
+    "LogEntry",
+    "LogWriter",
+    "dotenv_path",
+    "here",
+    "price_of",
+    "repo_root",
     "show_spec",
     "validate_make",
 ]

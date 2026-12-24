@@ -23,7 +23,8 @@ import sys
 from pathlib import Path
 
 try:
-    from aiedge import COVERAGE, SPECS, LogWriter, validate_make
+    # COVERAGE and LogWriter are unused here on purpose: importing them proves aiedge loads.
+    from aiedge import COVERAGE, SPECS, LogWriter, validate_make  # noqa: F401
 except ImportError:
     sys.exit(
         "Cannot import aiedge.\n"
@@ -92,16 +93,20 @@ def main() -> int:
     # picture is unreadable, and a picture with no sentence under it is a
     # decoration. The three together are an argument.
     log_path = make_dir / "log.jsonl"
-    check("log.jsonl exists", log_path.exists(),
-          f"run the experiment. Expected at: {log_path}",
-          fail_label="log.jsonl is MISSING -- the experiment never ran")
+    check(
+        "log.jsonl exists",
+        log_path.exists(),
+        f"run the experiment. Expected at: {log_path}",
+        fail_label="log.jsonl is MISSING -- the experiment never ran",
+    )
 
-    charts = [p for p in make_dir.iterdir()
-              if p.suffix.lower() in CHART_SUFFIXES and p.is_file()]
-    check(f"a chart exists ({', '.join(p.name for p in charts) if charts else 'none'})",
-          bool(charts),
-          "run visualize.py -- and then improve it. The stub is deliberately weak.",
-          fail_label="no chart found (.png/.svg/.pdf) -- the numbers are unreadable")
+    charts = [p for p in make_dir.iterdir() if p.suffix.lower() in CHART_SUFFIXES and p.is_file()]
+    check(
+        f"a chart exists ({', '.join(p.name for p in charts) if charts else 'none'})",
+        bool(charts),
+        "run visualize.py -- and then improve it. The stub is deliberately weak.",
+        fail_label="no chart found (.png/.svg/.pdf) -- the numbers are unreadable",
+    )
 
     findings = make_dir / "FINDINGS.md"
     findings_written = False
@@ -123,8 +128,7 @@ def main() -> int:
         # answered, and the headline numbers filled in, is the real bar.
         lines = text.splitlines()
         unanswered = sum(1 for ln in lines if ln.strip() == ">")
-        answered = sum(1 for ln in lines
-                       if ln.strip().startswith(">") and len(ln.strip()) > 20)
+        answered = sum(1 for ln in lines if ln.strip().startswith(">") and len(ln.strip()) > 20)
         prompts = unanswered + answered
 
         # '___' is our placeholder for a number they were asked to compute.
@@ -141,17 +145,24 @@ def main() -> int:
             enough_answered = answered >= max(2, (prompts + 1) // 2)
             findings_written = enough_answered and placeholders == 0
             if not enough_answered:
-                why_not = (f"only {answered} of {prompts} questions answered "
-                           "-- the '>' prompts are where you say what you saw")
+                why_not = (
+                    f"only {answered} of {prompts} questions answered "
+                    "-- the '>' prompts are where you say what you saw"
+                )
             elif placeholders:
-                why_not = (f"{placeholders} '___' placeholder(s) left -- those are "
-                           "numbers you were asked to work out from your own log")
+                why_not = (
+                    f"{placeholders} '___' placeholder(s) left -- those are "
+                    "numbers you were asked to work out from your own log"
+                )
 
-    check("FINDINGS.md has been written", findings_written,
-          (f"{why_not}.\n          " if why_not else "")
-          + "The template is not the finding. This is the part that goes on your\n"
-            "          resume -- not the code.",
-          fail_label="FINDINGS.md is missing or still just the template")
+    check(
+        "FINDINGS.md has been written",
+        findings_written,
+        (f"{why_not}.\n          " if why_not else "")
+        + "The template is not the finding. This is the part that goes on your\n"
+        "          resume -- not the code.",
+        fail_label="FINDINGS.md is missing or still just the template",
+    )
 
     if not log_path.exists():
         print("\n  Nothing else can be checked without a log. Run the experiment.\n")

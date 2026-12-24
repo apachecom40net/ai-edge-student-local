@@ -26,13 +26,9 @@ installed, `llama3.2:3b` is pulled, and `pip install ollama` is done in your ven
 """
 
 import json
-import time
 from enum import Enum
-from typing import List, Optional
 
 from pydantic import BaseModel, Field
-
-import ollama
 
 from aiedge import LogWriter, here, validate_make
 
@@ -46,10 +42,11 @@ CORPUS_DIR = HERE / "corpus"
 # ---------------------------------------------------------------------------
 # CONFIG -- you may change these.
 # ---------------------------------------------------------------------------
-BASELINE_MODEL = "llama3.2:3b"   # REQUIRED baseline -- the whole cohort runs this
-OPTIONAL_MODEL = None            # e.g. "llama3.1:8b" IF your hardware can run it;
-                                 # leave None to skip the comparison.
-REPEATS = 5                      # runs per email per tier -> variance, not a point
+BASELINE_MODEL = "llama3.2:3b"  # REQUIRED baseline -- the whole cohort runs this
+OPTIONAL_MODEL = None  # e.g. "llama3.1:8b" IF your hardware can run it;
+# leave None to skip the comparison.
+REPEATS = 5  # runs per email per tier -> variance, not a point
+
 
 # ---------------------------------------------------------------------------
 # THE SHARED SCHEMA -- do not modify. The whole cohort uses this exact shape so
@@ -64,10 +61,12 @@ class Priority(str, Enum):
 
 
 class SupportTicket(BaseModel):
-    name: Optional[str] = Field(None, description="The writer's name, or null if not stated")
-    age: Optional[int] = Field(None, description="The writer's age as an integer, or null if not stated")
+    name: str | None = Field(None, description="The writer's name, or null if not stated")
+    age: int | None = Field(
+        None, description="The writer's age as an integer, or null if not stated"
+    )
     priority: Priority = Field(..., description="Severity: low, medium, high, or critical")
-    issues: List[str] = Field(default_factory=list, description="Specific product bugs mentioned")
+    issues: list[str] = Field(default_factory=list, description="Specific product bugs mentioned")
 
 
 # The three tiers, as (tier_name, format_argument_for_ollama).
@@ -135,6 +134,8 @@ def measure(model: str, fmt, email_text: str) -> dict:
         "time it, read the usage fields, and RETURN THE DICT described above. "
         "About fifteen lines."
     )
+
+
 # ===========================================================================
 #  END OF YOUR ASSIGNMENT. Everything below is provided -- read it; you will
 #  imitate this harness in later MAKEs.
@@ -157,11 +158,11 @@ def clean_and_parse(content: str):
         except Exception:
             return None
 
-    obj = try_load(content)                      # attempt 0: raw
+    obj = try_load(content)  # attempt 0: raw
     if obj is not None:
         return obj, True, attempts
 
-    attempts += 1                                # attempt 1: strip ```json fences
+    attempts += 1  # attempt 1: strip ```json fences
     stripped = content.strip()
     if stripped.startswith("```"):
         parts = stripped.split("```")
@@ -173,10 +174,10 @@ def clean_and_parse(content: str):
     if obj is not None:
         return obj, True, attempts
 
-    attempts += 1                                # attempt 2: outermost braces + repair
+    attempts += 1  # attempt 2: outermost braces + repair
     start, end = content.find("{"), content.rfind("}")
     if start != -1 and end != -1 and end > start:
-        candidate = content[start:end + 1]
+        candidate = content[start : end + 1]
         candidate = candidate.replace(",\n}", "\n}").replace(",}", "}").replace(",]", "]")
         obj = try_load(candidate)
         if obj is not None:
@@ -266,11 +267,15 @@ def main() -> None:
     log = LogWriter(assignment=ASSIGNMENT, path=LOG_PATH)
 
     total = len(models) * len(TIERS) * len(emails) * REPEATS
-    print(f"Running {total} extractions "
-          f"({len(models)} model(s) x {len(TIERS)} tiers x {len(emails)} emails "
-          f"x {REPEATS} repeats)")
-    print("Local model -- this costs time, not money. The first call per model is "
-          "slower (model load); note that when you read latency.")
+    print(
+        f"Running {total} extractions "
+        f"({len(models)} model(s) x {len(TIERS)} tiers x {len(emails)} emails "
+        f"x {REPEATS} repeats)"
+    )
+    print(
+        "Local model -- this costs time, not money. The first call per model is "
+        "slower (model load); note that when you read latency."
+    )
 
     done = 0
     for model in models:
@@ -288,11 +293,14 @@ def main() -> None:
                         input_tokens=int(m["input_tokens"]),
                         output_tokens=int(m["output_tokens"]),
                         latency_s=float(m["latency_s"]),
-                        cost_usd=0.0,             # LOCAL model: no dollar cost, and
-                                                  # it is not in the PRICES table, so
-                                                  # we MUST pass cost_usd explicitly.
+                        cost_usd=0.0,  # LOCAL model: no dollar cost, and
+                        # it is not in the PRICES table, so
+                        # we MUST pass cost_usd explicitly.
                         correctness=correctness,  # REAL now -- no more "unk".
-                        params={"tier": tier_name, "format": "schema" if isinstance(fmt, dict) else (fmt or "none")},
+                        params={
+                            "tier": tier_name,
+                            "format": "schema" if isinstance(fmt, dict) else (fmt or "none"),
+                        },
                         extra={
                             "tier": tier_name,
                             "model_name": model,

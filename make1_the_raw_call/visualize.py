@@ -42,7 +42,7 @@ you have a picture. Go look harder.
 
 import matplotlib
 
-matplotlib.use("Agg")   # write to a file; no display needed
+matplotlib.use("Agg")  # write to a file; no display needed
 import matplotlib.pyplot as plt
 
 from aiedge import LogWriter, here
@@ -53,9 +53,7 @@ HERE = here(__file__)
 rows = LogWriter.read(assignment="a1", path=HERE / "log.jsonl")
 
 if not rows:
-    raise SystemExit(
-        "log.jsonl has no a1 rows. Run run_experiment.py first."
-    )
+    raise SystemExit("log.jsonl has no a1 rows. Run run_experiment.py first.")
 
 # ---- the bad chart --------------------------------------------------------
 x = [r["input_tokens"] + r["output_tokens"] for r in rows]
@@ -65,7 +63,7 @@ fig, ax = plt.subplots(figsize=(7, 5))
 ax.scatter(x, y)
 ax.set_xlabel("tokens")
 ax.set_ylabel("cost")
-ax.set_title("Data")          # <-- a title that says nothing. Fix this.
+ax.set_title("Data")  # <-- a title that says nothing. Fix this.
 
 fig.tight_layout()
 fig.savefig(HERE / "make1_chart.png", dpi=140)
