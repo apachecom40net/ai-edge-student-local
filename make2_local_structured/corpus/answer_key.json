@@ -1,0 +1,260 @@
+{
+  "e01": {
+    "name": "Priya Menon",
+    "age": 29,
+    "priority": "medium",
+    "issues_keywords": [
+      [
+        "settings",
+        "crash"
+      ]
+    ]
+  },
+  "e02": {
+    "name": "Alex",
+    "age": 32,
+    "priority": "critical",
+    "issues_keywords": [
+      [
+        "export",
+        "pdf"
+      ],
+      [
+        "login",
+        "button",
+        "misalign"
+      ]
+    ]
+  },
+  "e03": {
+    "name": "Dr. Watson",
+    "age": null,
+    "priority": "medium",
+    "issues_keywords": [
+      [
+        "csv",
+        "export",
+        "blank"
+      ]
+    ]
+  },
+  "e04": {
+    "name": "Jordan",
+    "age": 45,
+    "priority": "low",
+    "issues_keywords": [
+      [
+        "dark",
+        "mode",
+        "toggle"
+      ]
+    ]
+  },
+  "e05": {
+    "name": "Sam",
+    "age": 38,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "chart",
+        "dashboard",
+        "blank"
+      ],
+      [
+        "invoice",
+        "500",
+        "billing"
+      ]
+    ]
+  },
+  "e06": {
+    "name": "Chen",
+    "age": 27,
+    "priority": "critical",
+    "issues_keywords": [
+      [
+        "authentication",
+        "auth",
+        "log in",
+        "login"
+      ]
+    ]
+  },
+  "e07": {
+    "name": "Morgan",
+    "age": null,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "parental",
+        "pin",
+        "lock",
+        "bypass"
+      ]
+    ]
+  },
+  "e08": {
+    "name": "Riley",
+    "age": 33,
+    "priority": "low",
+    "issues_keywords": []
+  },
+  "e09": {
+    "name": "Taylor",
+    "age": 51,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "search",
+        "results",
+        "zero",
+        "no results"
+      ]
+    ]
+  },
+  "e10": {
+    "name": "Devin",
+    "age": 41,
+    "priority": "critical",
+    "issues_keywords": [
+      [
+        "sync",
+        "delete",
+        "data loss",
+        "notes"
+      ]
+    ]
+  },
+  "e11": {
+    "name": "Fatima Okonkwo",
+    "age": 36,
+    "priority": "low",
+    "issues_keywords": [
+      [
+        "notification",
+        "badge",
+        "bell"
+      ]
+    ]
+  },
+  "e12": {
+    "name": null,
+    "age": 44,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "csv",
+        "import",
+        "comma",
+        "quoted",
+        "drop"
+      ]
+    ]
+  },
+  "e13": {
+    "name": "Marcus",
+    "age": 30,
+    "priority": "medium",
+    "issues_keywords": [
+      [
+        "load",
+        "startup",
+        "slow",
+        "15 second"
+      ]
+    ]
+  },
+  "e14": {
+    "name": "Wei",
+    "age": 26,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "recurring",
+        "wrong day"
+      ],
+      [
+        "timezone",
+        "label"
+      ],
+      [
+        "drag",
+        "duplicate"
+      ]
+    ]
+  },
+  "e15": {
+    "name": "Nina",
+    "age": null,
+    "priority": "medium",
+    "issues_keywords": [
+      [
+        "upload",
+        "fail",
+        "10 mb",
+        "large"
+      ]
+    ]
+  },
+  "e16": {
+    "name": "Gabriel",
+    "age": 39,
+    "priority": "medium",
+    "issues_keywords": [
+      [
+        "font",
+        "size",
+        "reset"
+      ]
+    ]
+  },
+  "e17": {
+    "name": "Eleanor",
+    "age": 63,
+    "priority": "critical",
+    "issues_keywords": [
+      [
+        "payment",
+        "charge",
+        "twice",
+        "double"
+      ]
+    ]
+  },
+  "e18": {
+    "name": "Omar",
+    "age": 34,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "export",
+        "excel",
+        "corrupt"
+      ]
+    ]
+  },
+  "e19": {
+    "name": "Lin",
+    "age": 22,
+    "priority": "high",
+    "issues_keywords": [
+      [
+        "map",
+        "tile",
+        "load"
+      ]
+    ]
+  },
+  "e20": {
+    "name": "Sofia",
+    "age": 40,
+    "priority": "medium",
+    "issues_keywords": [
+      [
+        "reminder",
+        "notification",
+        "late"
+      ]
+    ]
+  }
+}

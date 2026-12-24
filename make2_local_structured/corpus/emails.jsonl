@@ -1,0 +1,20 @@
+{"id": "e01", "text": "Hi, my name is Priya Menon and I'm 29. The mobile app crashes every time I open the Settings screen. Please fix this soon."}
+{"id": "e02", "text": "Hey team, I'm Alex. I turned 32 last week and I'm really losing my mind here. Your app is crashing every time I hit 'Export PDF'. Also, the login button is completely misaligned on mobile. This is blocking our launch, so please treat this with top-tier urgency!"}
+{"id": "e03", "text": "Hello, this is Dr. Watson from the clinic. Our patient scheduling export produces a blank CSV file every Monday. It's disrupting our week but we have a manual workaround for now."}
+{"id": "e04", "text": "I'm Jordan, 45. Oh sure, the fact that the dark-mode toggle does nothing is *obviously* the highest priority disaster of the century </sarcasm>. It's a minor annoyance, honestly. Fix it whenever."}
+{"id": "e05", "text": "Morning \u2014 Sam here, age 38. Two things. On the Analytics Dashboard, the charts render blank until I refresh twice. Separately, in the Billing Portal the invoice download returns a 500 error. Both are hurting us but the billing one is urgent because customers can't pay."}
+{"id": "e06", "text": "This is Chen, 27 years old. Logging a sev-1: the entire authentication service is down, nobody on my team can log in at all. Production is dead. P1, all hands."}
+{"id": "e07", "text": "Hi, I'm Morgan. My 8-year-old figured out how to bypass the parental lock in about five minutes, which is frankly alarming. The PIN screen accepts an empty PIN. Please treat as high priority."}
+{"id": "e08", "text": "Just wanted to say I'm Riley (33) and I love the new onboarding flow. No problems at all, keep it up!"}
+{"id": "e09", "text": "So, funny story, I was on the train this morning thinking about my weekend plans and my cat and whether to repaint the kitchen, and anyway the point is I'm Taylor, I'm 51 by the way, and the search bar returns zero results for queries that definitely have matches. It's been like this for three days and it's making the product basically unusable for me."}
+{"id": "e10", "text": "I'm Devin, 41. CRITICAL: hitting 'Sync' permanently deleted three weeks of my notes with no confirmation and no undo. This is catastrophic data loss."}
+{"id": "e11", "text": "The notification bell shows a red badge but clicking it reveals nothing. Minor but annoying.\n\nBest,\nFatima Okonkwo\nAge 36"}
+{"id": "e12", "text": "Reporting a bug anonymously: the CSV import silently drops any row with a comma inside a quoted field. I'm 44 if that matters. This is corrupting our data imports and needs urgent attention."}
+{"id": "e13", "text": "Hi there, Marcus here, 30. The app takes about 15 seconds to load on startup, which feels slow. Not urgent, just wanted to flag it."}
+{"id": "e14", "text": "I'm Wei, 26. Three bugs in the calendar view: recurring events show on the wrong day, the timezone label is missing, and dragging an event sometimes duplicates it. Fairly important, we rely on the calendar daily."}
+{"id": "e15", "text": "Hello, I'm Nina. Error code 42 keeps appearing when I upload files larger than 10 MB \u2014 the upload just fails silently. Please look into it, it's moderately disruptive."}
+{"id": "e16", "text": "I'M ABSOLUTELY FURIOUS. This is Gabriel, 39. THE FONT SIZE SETTING KEEPS RESETTING TO DEFAULT EVERY TIME I RESTART. I know it sounds small but IT DRIVES ME INSANE. It's not breaking anything though."}
+{"id": "e17", "text": "Good afternoon, I'm Eleanor, 63. I do apologize for the bother, but it seems the payment page charges customers twice for a single order. I imagine this is rather important. Thank you kindly."}
+{"id": "e18", "text": "Hey, Omar here, 34. Bug: the export-to-Excel feature produces a corrupted file that Excel refuses to open. Also it'd be nice to have a dark theme someday. The export thing is blocking my reporting though, pretty urgent."}
+{"id": "e19", "text": "Lin, 22. Map tiles won't load. Urgent."}
+{"id": "e20", "text": "Hi, this is Sofia. I'm forty years old. The reminder notifications never arrive on time \u2014 they show up hours late. It's fairly disruptive to my schedule. Medium urgency I'd say."}

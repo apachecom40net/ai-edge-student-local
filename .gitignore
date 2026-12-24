@@ -1,0 +1,32 @@
+# YOUR API KEY LIVES HERE. NEVER COMMIT IT.
+# A key pushed to a public repo is scraped by bots within minutes, and it is
+# your bill. check_setup.py verifies this line is doing its job.
+.env
+
+# environments
+.venv/
+venv/
+env/
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# os
+.DS_Store
+Thumbs.db
+
+# ---------------------------------------------------------------------------
+# NOTE what is NOT ignored:
+#
+#   log.jsonl        your measured calls
+#   *.png            your charts
+#   FINDINGS.md      what you concluded
+#
+# Those ARE the deliverable. They get committed. That is the whole point --
+# the repo is the product.
+# ---------------------------------------------------------------------------
